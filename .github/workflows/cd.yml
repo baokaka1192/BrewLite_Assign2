@@ -48,8 +48,8 @@ jobs:
         id: names
         run: |
           owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
-          echo "api=ghcr.io/${owner}/brewlite-api" >> "$GITHUB_OUTPUT"
-          echo "web=ghcr.io/${owner}/brewlite-web" >> "$GITHUB_OUTPUT"
+          echo "api=ghcr.io/${owner}/brewlite-a2-api" >> "$GITHUB_OUTPUT"
+          echo "web=ghcr.io/${owner}/brewlite-a2-web" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -109,7 +109,7 @@ jobs:
           tag="\$1"
           for app in api web; do
             hook_var="RENDER_DEPLOY_HOOK_\$(echo "\$app" | tr '[:lower:]' '[:upper:]')"
-            image="ghcr.io/${owner}/brewlite-\$app:\$tag"
+            image="ghcr.io/${owner}/brewlite-a2-\$app:\$tag"
             encoded="\$(jq -rn --arg v "\$image" '\$v|@uri')"
             echo "Deploy \$app -> \$image"
             # The hook URL is a secret, so only the HTTP status is printed.
