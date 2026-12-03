@@ -47,11 +47,11 @@ Smoke test chờ tới khi `GET /api/health` báo đúng commit SHA vừa deploy
 Chưa bước nào dưới đây được thực hiện.
 
 1. **Render Postgres**: tạo database `brewlite-db` cùng region với các dịch vụ. Để trống danh sách IP được phép truy cập từ ngoài, API chỉ dùng địa chỉ nội bộ (Internal Database URL).
-2. **Web Service `api`**: chọn deploy từ image có sẵn trong registry (`ghcr.io/<owner>/brewlite-api`). Nếu package GHCR để private, thêm registry credential trên Render.
+2. **Web Service `api`**: chọn deploy từ image có sẵn trong registry (`ghcr.io/<owner>/brewlite-a2-api`). Nếu package GHCR để private, thêm registry credential trên Render.
    - Health check path: `/api/health`.
    - Docker command: `sh -c "npx prisma migrate deploy && node dist/main"`. Lệnh này chạy migration trước khi API nhận request và **không chạy seed**. Lệnh mặc định của image có seed, mà seed đặt lại tồn kho và giá, nên không dùng cho production.
    - Biến môi trường: `DATABASE_URL` (Internal Database URL), `JWT_SECRET` (chuỗi ngẫu nhiên từ 32 ký tự), `CORS_ORIGIN` (URL web production), `STAFF_API_KEY` (nếu bật API nhân viên), `GOOGLE_CLIENT_ID` (nếu bật Google). API tự từ chối khởi động nếu `JWT_SECRET` yếu.
-3. **Web Service `web`**: deploy từ image `ghcr.io/<owner>/brewlite-web`, cổng 3000.
+3. **Web Service `web`**: deploy từ image `ghcr.io/<owner>/brewlite-a2-web`, cổng 3000.
 4. **Dữ liệu mẫu lần đầu**: database production trống nên menu chưa có món. Chạy seed đúng một lần, ví dụ đổi tạm Docker command của `api` thành `sh -c "npx prisma migrate deploy && node seed-dist/prisma/seed.js && node dist/main"`, deploy, rồi đổi lại lệnh ở bước 2.
 5. **GitHub** (Settings > Secrets and variables > Actions):
    - Secrets: `RENDER_DEPLOY_HOOK_API`, `RENDER_DEPLOY_HOOK_WEB` (Deploy Hook URL của từng dịch vụ trên Render).
