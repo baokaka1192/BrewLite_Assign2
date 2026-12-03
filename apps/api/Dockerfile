@@ -12,6 +12,9 @@ RUN npm run build \
 FROM node:20-alpine
 WORKDIR /app
 ENV NODE_ENV=production
+# Commit SHA passed by CD (build-args), reported by /api/health so the smoke test knows the new version is live.
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
 RUN apk add --no-cache openssl
 COPY package*.json ./
 RUN npm ci --omit=dev || npm install --omit=dev
