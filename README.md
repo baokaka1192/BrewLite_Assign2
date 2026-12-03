@@ -119,9 +119,10 @@ File `apps/api/.env` (khi chạy trên máy):
 ## Đăng nhập bằng Google (tùy chọn)
 
 1. Tạo OAuth Client ID loại **Web application** trên Google Cloud Console.
-2. Thêm `http://localhost:3000` vào **Authorized JavaScript origins**.
+2. Thêm `http://localhost:3000` (và `https://brewlite-web-cnpm.onrender.com` cho production) vào **Authorized JavaScript origins**.
 3. Điền cùng một Client ID vào `GOOGLE_CLIENT_ID` (backend) và `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (frontend), rồi chạy lại cả hai.
 4. Nút "Đăng nhập với Google" sẽ hiện ở trang đăng nhập và đăng ký.
+5. Production: đặt biến `GOOGLE_CLIENT_ID` trên Render cho `api`, và GitHub Variable `GOOGLE_CLIENT_ID` để CD gắn vào image web lúc build.
 
 Nếu email Google đã có tài khoản thì hai bên được liên kết. Nếu chưa có thì tạo tài khoản mới. Tài khoản chỉ có Google thì không đăng nhập bằng mật khẩu được.
 

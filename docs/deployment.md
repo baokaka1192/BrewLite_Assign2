@@ -60,6 +60,7 @@ Các bước dưới đây đã làm xong ngày 03/12/2026 (database đã seed m
 5. **GitHub** (Settings > Secrets and variables > Actions):
    - Secrets: `RENDER_DEPLOY_HOOK_API`, `RENDER_DEPLOY_HOOK_WEB` (Deploy Hook URL của từng dịch vụ trên Render).
    - Variables: `PRODUCTION_API_URL` (ví dụ `https://<api>.onrender.com/api`), `PRODUCTION_WEB_URL` (ví dụ `https://<web>.onrender.com`).
+   - Variable tùy chọn `GOOGLE_CLIENT_ID`: Client ID đăng nhập Google, gắn vào image web lúc build. Để trống thì nút Google bị ẩn. API cần cùng giá trị trong biến môi trường `GOOGLE_CLIENT_ID` trên Render.
    - Thiếu một trong các giá trị trên thì job deploy dừng với thông báo rõ ràng, không deploy dở dang.
 6. Bật bảo vệ nhánh `main`: bắt buộc job `API` và `Web` của CI đạt trước khi merge.
 

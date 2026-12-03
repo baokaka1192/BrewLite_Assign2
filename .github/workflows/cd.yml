@@ -73,7 +73,9 @@ jobs:
           context: apps/web
           push: true
           # Baked in at build time: the browser calls this URL directly.
-          build-args: NEXT_PUBLIC_API_URL=${{ vars.PRODUCTION_API_URL }}
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ vars.PRODUCTION_API_URL }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.GOOGLE_CLIENT_ID }}
           tags: ${{ steps.names.outputs.web }}:${{ github.sha }}
 
   deploy:
