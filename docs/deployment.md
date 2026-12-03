@@ -2,7 +2,11 @@
 
 Hướng dẫn chạy local, test, build, deploy và rollback. Kiến trúc và lý do chọn nền tảng xem [docs/architecture](architecture/README.md), nhất là [ADR-003](architecture/adr/003-postgresql-prisma-migrations.md) và [ADR-005](architecture/adr/005-deploy-render.md).
 
-Trạng thái: chạy local và test **đã kiểm chứng**. Pipeline CD và production trên Render **đã có cấu hình nhưng chưa chạy thật**, chưa có URL production.
+Trạng thái: chạy local và test **đã kiểm chứng**. Production đang chạy trên Render (gói Free, region Singapore), cập nhật ngày 03/12/2026:
+
+- Web: https://brewlite-web-cnpm.onrender.com
+- API: https://brewlite-api-w29k.onrender.com/api
+- Database Free `brewlite-db` hết hạn ngày 02/01/2027, sau đó phải tạo lại và đổi `DATABASE_URL` của API.
 
 ## Chạy local
 
@@ -42,9 +46,9 @@ docker build --build-arg NEXT_PUBLIC_API_URL=<URL API> -t brewlite-web apps/web
 
 Smoke test chờ tới khi `GET /api/health` báo đúng commit SHA vừa deploy (tối đa 10 phút), rồi gọi `GET /api/products` và trang `/menu` của web. Nhờ kiểm tra phiên bản, bản cũ còn chạy không làm smoke test đạt nhầm.
 
-## Cài đặt production lần đầu (việc nhóm phải làm)
+## Cài đặt production lần đầu
 
-Chưa bước nào dưới đây được thực hiện.
+Các bước dưới đây đã làm xong ngày 03/12/2026 (database đã seed một lần, Docker command của API đã bỏ seed). Giữ lại để làm lại khi database hết hạn.
 
 1. **Render Postgres**: tạo database `brewlite-db` cùng region với các dịch vụ. Để trống danh sách IP được phép truy cập từ ngoài, API chỉ dùng địa chỉ nội bộ (Internal Database URL).
 2. **Web Service `api`**: chọn deploy từ image có sẵn trong registry (`ghcr.io/<owner>/brewlite-a2-api`). Nếu package GHCR để private, thêm registry credential trên Render.

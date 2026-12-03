@@ -2,6 +2,15 @@
 
 Ứng dụng đặt cà phê không dùng tiền mặt. Người dùng xem menu, chọn đồ uống (size, topping), thanh toán bằng ví hoặc thẻ (cổng thanh toán giả lập), theo dõi trạng thái đơn và tích điểm. Đây là bài tập môn Công nghệ phần mềm, Đại học Sài Gòn, năm học 2026–2027.
 
+## Bản chạy thật (production)
+
+| Dịch vụ | Địa chỉ |
+| ------- | ------- |
+| Web | https://brewlite-web-cnpm.onrender.com |
+| API | https://brewlite-api-w29k.onrender.com/api (kiểm tra: `/api/health`) |
+
+Chạy trên Render gói Free (region Singapore): dịch vụ ngủ khi không có truy cập nên lần mở đầu có thể chờ khoảng 50 giây. Database Free hết hạn ngày 02/01/2027. Cách triển khai xem [docs/deployment.md](docs/deployment.md).
+
 ## Công nghệ
 
 | Phần | Công nghệ |
