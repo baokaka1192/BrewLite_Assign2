@@ -1,14 +1,17 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Shake } from '@/components/shared/shake';
 import { Button } from '@/components/ui/button';
 import { GENERIC_ERROR_MESSAGE } from '@/lib/api';
-import { formatVND } from '@/lib/utils';
+import { cn, formatVND } from '@/lib/utils';
 import type { OrderDetail } from '@/types/order';
 import { getOrder } from './api';
-import { OrderStatusBadge } from './status-badge';
+import { OrderStatusBadge, orderStatusLabel, orderStatusTone } from './status-badge';
+
+/** Happy-path order progression; PAYMENT_FAILED and CANCELLED are shown as the badge only. */
+const TIMELINE_STEPS = ['PENDING', 'PAID', 'PREPARING', 'READY', 'COMPLETED'] as const;
 
 export function OrderView({ orderId, justPaid }: { orderId: string; justPaid: boolean }) {
   const [order, setOrder] = useState<OrderDetail | null>(null);
@@ -62,6 +65,8 @@ export function OrderView({ orderId, justPaid }: { orderId: string; justPaid: bo
           <dt className="text-muted-foreground">Placed</dt>
           <dd>{new Date(order.createdAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</dd>
         </dl>
+
+        <StatusTimeline status={order.status} />
 
         {paid && (
           <p className="border border-border p-4 font-medium">Pick up your drinks at the bar.</p>
@@ -152,5 +157,48 @@ function SuccessCheck() {
         transition={{ duration: 0.5, ease: 'easeOut' }}
       />
     </svg>
+  );
+}
+
+/** Animated progress through the happy-path statuses, colored with the shared status tones. */
+function StatusTimeline({ status }: { status: string }) {
+  const reduce = useReducedMotion();
+  const current = (TIMELINE_STEPS as readonly string[]).indexOf(status);
+  if (current < 0) return null;
+
+  return (
+    <ol aria-label="Order progress" className="flex flex-wrap items-center gap-y-3 text-xs">
+      {TIMELINE_STEPS.map((step, i) => {
+        const reached = i <= current;
+        const delay = reduce ? 0 : i * 0.15;
+        return (
+          <Fragment key={step}>
+            {i > 0 && (
+              <li aria-hidden="true" className="mx-2 h-0.5 w-8 overflow-hidden rounded-full bg-border">
+                <motion.span
+                  className="block h-full origin-left bg-accent"
+                  initial={reduce ? false : { scaleX: 0 }}
+                  animate={{ scaleX: reached ? 1 : 0 }}
+                  transition={{ duration: 0.4, ease: 'easeOut', delay }}
+                />
+              </li>
+            )}
+            <li aria-current={i === current ? 'step' : undefined}>
+              <motion.span
+                className={cn(
+                  'inline-flex h-6 items-center rounded-full border px-2.5 font-semibold uppercase tracking-wide',
+                  reached ? orderStatusTone(step) : 'border-border bg-surface text-muted-foreground',
+                )}
+                initial={reduce ? false : { scale: 0.6, opacity: 0 }}
+                animate={{ scale: 1, opacity: reached ? 1 : 0.6 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 22, delay }}
+              >
+                {orderStatusLabel(step)}
+              </motion.span>
+            </li>
+          </Fragment>
+        );
+      })}
+    </ol>
   );
 }

@@ -4,6 +4,8 @@ import { Navbar } from '@/components/layout/navbar';
 import { LoginForm } from '@/components/auth/login-form';
 import { safeNextPath } from '@/lib/safe-next-path';
 
+export const metadata = { title: 'Log in' };
+
 export default function LoginPage({ searchParams }: { searchParams: { next?: string } }) {
   const next = safeNextPath(searchParams.next);
   return (
