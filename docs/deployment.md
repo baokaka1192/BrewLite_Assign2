@@ -48,15 +48,15 @@ Smoke test chờ tới khi `GET /api/health` báo đúng commit SHA vừa deploy
 
 ## Cài đặt production lần đầu
 
-Các bước dưới đây đã làm xong ngày 03/12/2026 (database đã seed một lần, Docker command của API đã bỏ seed). Giữ lại để làm lại khi database hết hạn.
+Các bước dưới đây đã làm xong ngày 03/12/2026 (database đã seed một lần, API đặt `RUN_SEED=false`). Giữ lại để làm lại khi database hết hạn.
 
 1. **Render Postgres**: tạo database `brewlite-db` cùng region với các dịch vụ. Để trống danh sách IP được phép truy cập từ ngoài, API chỉ dùng địa chỉ nội bộ (Internal Database URL).
 2. **Web Service `api`**: chọn deploy từ image có sẵn trong registry (`ghcr.io/<owner>/brewlite-a2-api`). Nếu package GHCR để private, thêm registry credential trên Render.
    - Health check path: `/api/health`.
-   - Docker command: `sh -c "npx prisma migrate deploy && node dist/main"`. Lệnh này chạy migration trước khi API nhận request và **không chạy seed**. Lệnh mặc định của image có seed, mà seed đặt lại tồn kho và giá, nên không dùng cho production.
+   - Để trống Docker command (ô này trên Render không nhận dạng `sh -c "..."`, container sẽ lỗi 127). Image tự chạy migration trước khi API nhận request. Đặt biến môi trường `RUN_SEED=false` để **không chạy seed**, vì seed đặt lại tồn kho và giá.
    - Biến môi trường: `DATABASE_URL` (Internal Database URL), `JWT_SECRET` (chuỗi ngẫu nhiên từ 32 ký tự), `CORS_ORIGIN` (URL web production), `STAFF_API_KEY` (nếu bật API nhân viên), `GOOGLE_CLIENT_ID` (nếu bật Google). API tự từ chối khởi động nếu `JWT_SECRET` yếu.
 3. **Web Service `web`**: deploy từ image `ghcr.io/<owner>/brewlite-a2-web`, cổng 3000.
-4. **Dữ liệu mẫu lần đầu**: database production trống nên menu chưa có món. Chạy seed đúng một lần, ví dụ đổi tạm Docker command của `api` thành `sh -c "npx prisma migrate deploy && node seed-dist/prisma/seed.js && node dist/main"`, deploy, rồi đổi lại lệnh ở bước 2.
+4. **Dữ liệu mẫu lần đầu**: database production trống nên menu chưa có món. Chạy seed đúng một lần: đặt tạm `RUN_SEED=true` cho `api`, deploy, rồi đổi lại `RUN_SEED=false`.
 5. **GitHub** (Settings > Secrets and variables > Actions):
    - Secrets: `RENDER_DEPLOY_HOOK_API`, `RENDER_DEPLOY_HOOK_WEB` (Deploy Hook URL của từng dịch vụ trên Render).
    - Variables: `PRODUCTION_API_URL` (ví dụ `https://<api>.onrender.com/api`), `PRODUCTION_WEB_URL` (ví dụ `https://<web>.onrender.com`).

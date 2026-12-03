@@ -23,6 +23,8 @@ RUN npx prisma generate
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/seed-dist ./seed-dist
 EXPOSE 4000
-# Migrations and the seed run on every start: migrate deploy only applies new migrations,
-# and the seed upserts by product id, so restarts never duplicate data.
-CMD ["sh", "-c", "npx prisma migrate deploy && node seed-dist/prisma/seed.js && node dist/main"]
+# Migrations run on every start: migrate deploy only applies new migrations.
+# The seed upserts by product id (no duplicates) but resets stock and prices,
+# so production sets RUN_SEED=false to skip it.
+ENV RUN_SEED=true
+CMD ["sh", "-c", "npx prisma migrate deploy && if [ \"$RUN_SEED\" != false ]; then node seed-dist/prisma/seed.js; fi && node dist/main"]
