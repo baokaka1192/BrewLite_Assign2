@@ -4,6 +4,8 @@ import { Navbar } from '@/components/layout/navbar';
 import { RegisterForm } from '@/components/auth/register-form';
 import { safeNextPath } from '@/lib/safe-next-path';
 
+export const metadata = { title: 'Register' };
+
 export default function RegisterPage({ searchParams }: { searchParams: { next?: string } }) {
   const next = safeNextPath(searchParams.next);
   return (
